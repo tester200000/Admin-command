@@ -1,0 +1,37 @@
+import os
+import sys
+import ctypes
+import subprocess
+from cmd import Cmd
+
+def is_admin():
+    try:
+        return ctypes.windll.shell32.IsUserAnAdmin()
+    except:
+        return False
+
+class CustomAdminShell(Cmd):
+    intro = "Welcome to the Admin-CMD.\n"
+    prompt = 'Admin-CMD> '
+
+    def do_ftp(self, arg):
+        print("Switching to FTP mode...")
+        subprocess.run("ftp", shell=True)
+        print("Returning to Admin-CMD>")
+
+    def do_exit(self, arg):
+        print("Exiting...")
+        return True
+
+    def default(self, line):
+        try:
+            subprocess.run(line, shell=True)
+        except Exception as e:
+            print(f"Error executing command: {e}")
+
+if __name__ == '__main__':
+    if is_admin():
+        shell = CustomAdminShell()
+        shell.cmdloop()
+    else:
+        ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, " ".join(sys.argv), None, 1)
